@@ -24,6 +24,9 @@ h1{margin:0;font-weight:400;font-style:italic;font-size:clamp(28px,5.5vw,58px);l
 .wish{margin:.5em 0 0;font-size:clamp(15px,2.3vw,24px);opacity:1;transition:opacity .3s;min-height:1.4em;color:#f3dcae}
 .bot{top:50%;transform:translateY(-50%);font-size:clamp(20px,4vw,42px);color:#fdf3dc;letter-spacing:.05em;text-shadow:0 0 22px rgba(247,201,72,.45),0 2px 18px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
 .warm .bot{display:none}
+.last{font-size:clamp(90px,24vw,240px);line-height:1;color:#f7c948;letter-spacing:0}
+.hb{font-style:italic;font-size:clamp(30px,7.5vw,84px);color:#f7c948;letter-spacing:.02em;animation:pop 1.2s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-50%) scale(.6)}to{opacity:1;transform:translateY(-50%) scale(1)}}
 </style>
 </head>
 <body>
@@ -38,12 +41,12 @@ const wishEl=document.getElementById('wish'),cdEl=document.getElementById('cd');
 window.addEventListener('error',e=>{wishEl.textContent='Chyba: '+e.message});
 const wishes=["Veselého Silvestra a šťastný vstup do nového roku","Ať je rok 2027 plný zdraví, radosti a splněných plánů","Ať se vám daří v práci i v životě","Hodně štěstí, lásky a pohody v novém roce","Připijme na nový rok!"];
 let wi=-1;
-function nextWish(){wi=(wi+1)%wishes.length;wishEl.style.opacity=0;setTimeout(()=>{wishEl.textContent=wishes[wi];wishEl.style.opacity=1},300)}
+function nextWish(){wi=(wi+1)%wishes.length;wishEl.style.opacity=0;setTimeout(()=>{if(celebrating)return;wishEl.textContent=wishes[wi];wishEl.style.opacity=1},300)}
 let seed=5;function sr(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
 function rnd(a,b){return a+Math.random()*(b-a)}
 function sprite(color,size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),g=x.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);g.addColorStop(0,color.replace('A','1'));g.addColorStop(.3,color.replace('A','.35'));g.addColorStop(1,color.replace('A','0'));x.fillStyle=g;x.fillRect(0,0,size,size);return c}
 const spark=sprite('rgba(255,235,190,A)',32);
-let t_=0,W,H,D,hz,skyC,cityC,rockets=[],parts=[],flashes=[],last=performance.now(),nextLaunch=.4,nextFinale=18;
+let wishTimer,celebrating=false,t_=0,W,H,D,hz,skyC,cityC,rockets=[],parts=[],flashes=[],last=performance.now(),nextLaunch=.4,nextFinale=18;
 function off(){const c=document.createElement('canvas');c.width=W*D;c.height=H*D;const x=c.getContext('2d');x.setTransform(D,0,0,D,0,0);return [c,x]}
 function build(){
  D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;ctx.setTransform(D,0,0,D,0,0);
@@ -80,12 +83,12 @@ function explode(x,y,hue){
   else if(type===1){s=190*k}
   else if(type===2){s=rnd(40,170)*k;h=42;sat=100;l=65;dec=rnd(.3,.45);g=110;dr=.987}
   else{s=rnd(40,220)*k;h=hue+Math.random()*120}
-  parts.push({x,y,px:x,py:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:life,dec,g,dr,h,sat,li:l})
+  parts.push({x,y,px:x,py:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:life,dec,g,dr,h,sat,li:l,w:2.2})
  }
 }
 function step(dt){
- nextLaunch-=dt;if(nextLaunch<0){launch(rnd(W*.1,W*.9));nextLaunch=rnd(.5,1.5)}
- nextFinale-=dt;if(nextFinale<0){for(let i=0;i<9;i++)setTimeout(()=>launch(W*(.1+i*.1),rnd(H*.15,H*.4)),i*180);nextFinale=24}
+ nextLaunch-=dt;if(nextLaunch<0){launch(rnd(W*.1,W*.9));nextLaunch=celebrating?rnd(.15,.6):rnd(.5,1.5)}
+ nextFinale-=dt;if(nextFinale<0&&!celebrating){for(let i=0;i<9;i++)setTimeout(()=>launch(W*(.1+i*.1),rnd(H*.15,H*.4)),i*180);nextFinale=24}
  fx.globalCompositeOperation='destination-out';fx.fillStyle=`rgba(0,0,0,${1-Math.pow(.8,dt*60)})`;fx.fillRect(0,0,W,H);
  fx.globalCompositeOperation='lighter';fx.lineCap='round';
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy*=Math.pow(.992,dt*60);
@@ -96,7 +99,7 @@ function step(dt){
   p.px=p.x;p.py=p.y;const f=Math.pow(p.dr,dt*60);p.vx*=f;p.vy=p.vy*f+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=p.dec*dt;
   if(p.l<=0||p.y>hz+20){parts.splice(i,1);continue}
   const al=p.l*(p.l<.35?(.5+Math.random()*.5):1);
-  fx.strokeStyle=`hsla(${p.h},${p.sat}%,${p.li}%,${al})`;fx.lineWidth=2.2;fx.beginPath();fx.moveTo(p.px,p.py);fx.lineTo(p.x,p.y);fx.stroke()}
+  fx.strokeStyle=`hsla(${p.h},${p.sat}%,${p.li}%,${al})`;fx.lineWidth=p.w;fx.beginPath();fx.moveTo(p.px,p.py);fx.lineTo(p.x+.01,p.y);fx.stroke();if(p.s){fx.globalAlpha=al*.5;fx.drawImage(spark,p.x-7,p.y-7,14,14);fx.globalAlpha=1}}
  }
 function frame(now){
  const dt=Math.min((now-last)/1000,.05);last=now;t_=now/1000;step(dt);
@@ -113,13 +116,33 @@ function frame(now){
  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,8,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
  requestAnimationFrame(frame)}
 cv.addEventListener('pointerdown',e=>{launch(e.clientX,e.clientY<hz*.9?e.clientY:H*.4)});
+function shapeBurst(text){
+ const fs=Math.min(W*.2,H*.28),o=document.createElement('canvas');o.width=Math.ceil(fs*2.7);o.height=Math.ceil(fs*1.2);
+ const x=o.getContext('2d');x.fillStyle='#fff';x.font=`bold ${fs}px Georgia, serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,o.width/2,o.height/2);
+ const d=x.getImageData(0,0,o.width,o.height).data,step=Math.max(4,Math.round(fs/26)),cx0=W/2,cy0=H*.36,dr=.94,k=-60*Math.log(dr);
+ flashes.push({x:cx0,y:cy0,h:45,a:.9});
+ for(let yy=0;yy<o.height;yy+=step)for(let xx=0;xx<o.width;xx+=step){
+  if(d[(yy*o.width+xx)*4+3]>128){const dx=xx-o.width/2+rnd(-1,1),dy=yy-o.height/2+rnd(-1,1);
+   parts.push({x:cx0,y:cy0,px:cx0,py:cy0,vx:dx*k,vy:dy*k,l:1,dec:.26,g:0,dr,h:44+rnd(-4,6),sat:100,li:52,w:2.6,s:1})}}
+}
+function startFinale(){
+ if(celebrating)return;celebrating=true;clearInterval(wishTimer);
+ cdEl.className='ui bot hb';cdEl.textContent='Šťastný nový rok!';
+ wishEl.style.opacity=1;wishEl.textContent='Ať je rok 2027 ještě lepší než ten letošní';
+ flashes.push({x:W/2,y:hz*.5,h:45,a:1.3});
+ for(let i=0;i<34;i++)setTimeout(()=>launch(rnd(W*.08,W*.92),rnd(H*.1,H*.45)),i*230);
+ setTimeout(()=>shapeBurst('2027'),3500);setTimeout(()=>shapeBurst('2027'),11000);
+}
+const forced=/finale/.test(location.search),forcedEnd=Date.now()+12500;
 function tick(){
- const ms=new Date(2027,0,1)-new Date();
- if(ms<=0){cdEl.textContent='';return}
+ if(celebrating)return;
+ const ms=(forced?forcedEnd:+new Date(2027,0,1))-Date.now();
+ if(ms<=0){startFinale();return}
  const s=Math.floor(ms/1000),d=Math.floor(s/86400),p=n=>String(n).padStart(2,'0');
- cdEl.textContent=`Do nového roku zbývá ${d} d ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
+ if(s<=10){cdEl.className='ui bot last';cdEl.textContent=s;return}
+ cdEl.className='ui bot';cdEl.textContent=`Do nového roku zbývá ${d} d ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
 addEventListener('resize',build);
-build();tick();setInterval(tick,1000);nextWish();setInterval(nextWish,5500);
+build();nextWish();wishTimer=setInterval(nextWish,5500);tick();setInterval(tick,1000);
 for(let i=0;i<4;i++)setTimeout(()=>launch(W*(.2+i*.2),rnd(H*.15,H*.4)),i*350);
 if(/warm/.test(location.search)){document.body.classList.add('warm');for(let i=0;i<330;i++){if(i>=225&&i<=285&&i%12===0)launch(W*rnd(.12,.88),rnd(H*.12,H*.42));step(1/60)}flashes=[];nextLaunch=3}
 requestAnimationFrame(frame);
