@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Šťastný nový rok</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Šťastný nový rok 2027">
+<meta property="og:description" content="Otevři kliknutím">
+<meta property="og:image" content="https://m-str15.github.io/silvestr-novy-rok/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://m-str15.github.io/silvestr-novy-rok/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Otevři kliknutím">
+<style>
+html,body{margin:0;height:100%;min-height:640px;background:#03040d;overflow:hidden;font-family:Georgia,'Times New Roman',serif}
+body{position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.ui{position:absolute;left:0;right:0;text-align:center;color:#fdf3dc;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.top{top:3vh}
+h1{margin:0;font-weight:400;font-style:italic;font-size:clamp(28px,5.5vw,58px);letter-spacing:.02em}
+.year{margin:.05em 0 0;font-size:clamp(44px,10vw,110px);line-height:1;color:#f7c948;letter-spacing:.08em;text-shadow:0 0 24px rgba(247,201,72,.55),0 2px 18px rgba(0,0,0,.7)}
+.wish{margin:.5em 0 0;font-size:clamp(15px,2.3vw,24px);opacity:1;transition:opacity .3s;min-height:1.4em;color:#f3dcae}
+.bot{top:50%;transform:translateY(-50%);font-size:clamp(20px,4vw,42px);color:#fdf3dc;letter-spacing:.05em;text-shadow:0 0 22px rgba(247,201,72,.45),0 2px 18px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
+.warm .bot{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Novoroční ohňostroj nad nočním městem"></canvas>
+<div class="ui top"><h1>Šťastný nový rok</h1><div class="year">2027</div><p class="wish" id="wish">Veselého Silvestra!</p></div>
+<div class="ui bot" id="cd"></div>
+<script>
+(()=>{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const fc=document.createElement('canvas'),fx=fc.getContext('2d');
+const wishEl=document.getElementById('wish'),cdEl=document.getElementById('cd');
+window.addEventListener('error',e=>{wishEl.textContent='Chyba: '+e.message});
+const wishes=["Veselého Silvestra a šťastný vstup do nového roku","Ať je rok 2027 plný zdraví, radosti a splněných plánů","Ať se vám daří v práci i v životě","Hodně štěstí, lásky a pohody v novém roce","Připijme na nový rok!"];
+let wi=-1;
+function nextWish(){wi=(wi+1)%wishes.length;wishEl.style.opacity=0;setTimeout(()=>{wishEl.textContent=wishes[wi];wishEl.style.opacity=1},300)}
+let seed=5;function sr(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function sprite(color,size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),g=x.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);g.addColorStop(0,color.replace('A','1'));g.addColorStop(.3,color.replace('A','.35'));g.addColorStop(1,color.replace('A','0'));x.fillStyle=g;x.fillRect(0,0,size,size);return c}
+const spark=sprite('rgba(255,235,190,A)',32);
+let t_=0,W,H,D,hz,skyC,cityC,rockets=[],parts=[],flashes=[],last=performance.now(),nextLaunch=.4,nextFinale=18;
+function off(){const c=document.createElement('canvas');c.width=W*D;c.height=H*D;const x=c.getContext('2d');x.setTransform(D,0,0,D,0,0);return [c,x]}
+function build(){
+ D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;ctx.setTransform(D,0,0,D,0,0);
+ fc.width=W*D;fc.height=H*D;fx.setTransform(D,0,0,D,0,0);seed=5;hz=H*.8;
+ let x,g;[skyC,x]=off();
+ g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#03040d');g.addColorStop(.55,'#0d1030');g.addColorStop(1,'#3a1f4a');x.fillStyle=g;x.fillRect(0,0,W,hz);
+ for(let i=0;i<220;i++){x.fillStyle=`rgba(255,255,255,${.2+sr()*.7})`;x.beginPath();x.arc(sr()*W,sr()*hz*.75,.4+sr()*sr()*1.3,0,7);x.fill()}
+ x.globalCompositeOperation='lighter';
+ x.save();x.translate(W/2,hz);x.scale(1,.3);g=x.createRadialGradient(0,0,0,0,0,W*.6);g.addColorStop(0,'rgba(255,140,70,.35)');g.addColorStop(1,'rgba(255,140,70,0)');x.fillStyle=g;x.fillRect(-W,-W,W*2,W*2);x.restore();
+ x.globalCompositeOperation='source-over';
+ g=x.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#14122e');g.addColorStop(1,'#02040c');x.fillStyle=g;x.fillRect(0,hz,W,H-hz);
+ [cityC,x]=off();
+ [['#10183a',.05,.15,28,60,.3],['#070b1f',.06,.2,38,86,.26]].forEach((L,li)=>{
+  let bx=-10;
+  while(bx<W){
+   const bw=L[3]+sr()*(L[4]-L[3]),bh=H*(L[1]+sr()*(L[2]-L[1]))*(sr()<.07?1.5:1),by=hz-bh;
+   x.fillStyle=L[0];x.fillRect(bx,by,bw,bh+1);
+   for(let wy=by+8;wy<hz-6;wy+=10)for(let wx=bx+6;wx<bx+bw-6;wx+=8){if(sr()<L[5]){x.fillStyle=sr()<.8?`rgba(255,214,130,${li?.9:.5})`:`rgba(200,225,255,${li?.8:.45})`;x.fillRect(wx,wy,3,4)}}
+   if(sr()<.12){x.fillStyle=L[0];x.fillRect(bx+bw/2-1,by-H*.04,2,H*.04);x.fillStyle='#ff3b30';x.fillRect(bx+bw/2-1.5,by-H*.04-2,3,3)}
+   bx+=bw+sr()*4;
+  }
+ });
+ x.fillStyle='#070b1f';x.fillRect(0,hz,W,1);
+ fx.clearRect(0,0,W,H);parts=[];rockets=[];
+}
+function launch(px,ty,hue){rockets.push({x:px,y:hz,vx:rnd(-25,25),vy:-H*rnd(.85,1.1),ty:ty!=null?ty:rnd(H*.12,H*.5),hue:hue!=null?hue:Math.random()*360})}
+function explode(x,y,hue){
+ const k=H/800,type=Math.floor(Math.random()*4);
+ flashes.push({x,y,h:hue,a:.5});
+ const n=type===1?70:type===2?90:120;
+ for(let i=0;i<n;i++){
+  const a=Math.PI*2*i/n+Math.random()*.1;let s,life=1,g=60,dr=.985,h=hue,sat=100,l=62,dec=rnd(.5,.9);
+  if(type===0){s=rnd(30,230)*k}
+  else if(type===1){s=190*k}
+  else if(type===2){s=rnd(40,170)*k;h=42;sat=100;l=65;dec=rnd(.3,.45);g=110;dr=.987}
+  else{s=rnd(40,220)*k;h=hue+Math.random()*120}
+  parts.push({x,y,px:x,py:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:life,dec,g,dr,h,sat,li:l})
+ }
+}
+function step(dt){
+ nextLaunch-=dt;if(nextLaunch<0){launch(rnd(W*.1,W*.9));nextLaunch=rnd(.5,1.5)}
+ nextFinale-=dt;if(nextFinale<0){for(let i=0;i<9;i++)setTimeout(()=>launch(W*(.1+i*.1),rnd(H*.15,H*.4)),i*180);nextFinale=24}
+ fx.globalCompositeOperation='destination-out';fx.fillStyle=`rgba(0,0,0,${1-Math.pow(.8,dt*60)})`;fx.fillRect(0,0,W,H);
+ fx.globalCompositeOperation='lighter';fx.lineCap='round';
+ for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy*=Math.pow(.992,dt*60);
+  parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:rnd(-14,14),vy:rnd(10,40),l:.7,dec:2.2,g:40,dr:.95,h:38,sat:100,li:75});
+  fx.drawImage(spark,r.x-5,r.y-5,10,10);
+  if(r.y<=r.ty||r.vy>-H*.18){explode(r.x,r.y,r.hue);rockets.splice(i,1)}}
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];
+  p.px=p.x;p.py=p.y;const f=Math.pow(p.dr,dt*60);p.vx*=f;p.vy=p.vy*f+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=p.dec*dt;
+  if(p.l<=0||p.y>hz+20){parts.splice(i,1);continue}
+  const al=p.l*(p.l<.35?(.5+Math.random()*.5):1);
+  fx.strokeStyle=`hsla(${p.h},${p.sat}%,${p.li}%,${al})`;fx.lineWidth=2.2;fx.beginPath();fx.moveTo(p.px,p.py);fx.lineTo(p.x,p.y);fx.stroke()}
+ }
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;t_=now/1000;step(dt);
+ ctx.globalCompositeOperation='source-over';ctx.drawImage(skyC,0,0,W,H);
+ ctx.globalCompositeOperation='lighter';
+ for(let i=flashes.length-1;i>=0;i--){const f=flashes[i];f.a-=dt*1.4;if(f.a<=0){flashes.splice(i,1);continue}
+  const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,H*.55);g.addColorStop(0,`hsla(${f.h},90%,65%,${f.a*.5})`);g.addColorStop(1,`hsla(${f.h},90%,50%,0)`);ctx.fillStyle=g;ctx.fillRect(0,0,W,hz)}
+ ctx.drawImage(fc,0,0,W,H);
+ ctx.globalCompositeOperation='source-over';ctx.drawImage(cityC,0,0,W,H);
+ ctx.save();ctx.beginPath();ctx.rect(0,hz,W,H-hz);ctx.clip();ctx.translate(0,2*hz);ctx.scale(1,-1);ctx.globalAlpha=.4;ctx.drawImage(cv,0,0,W,H);ctx.restore();
+ const wg=ctx.createLinearGradient(0,hz,0,H);wg.addColorStop(0,'rgba(5,8,30,.15)');wg.addColorStop(1,'rgba(2,4,12,.75)');ctx.fillStyle=wg;ctx.fillRect(0,hz,W,H-hz);
+ const t=t_;ctx.fillStyle='rgba(255,255,255,.05)';
+ for(let i=0;i<34;i++){const yy=hz+Math.pow(i/34,1.6)*(H-hz)+3,xx=((i*173)%W)+Math.sin(t+i)*14;ctx.fillRect(xx,yy,60+(i%5)*40,1)}
+ const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,8,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ requestAnimationFrame(frame)}
+cv.addEventListener('pointerdown',e=>{launch(e.clientX,e.clientY<hz*.9?e.clientY:H*.4)});
+function tick(){
+ const ms=new Date(2027,0,1)-new Date();
+ if(ms<=0){cdEl.textContent='';return}
+ const s=Math.floor(ms/1000),d=Math.floor(s/86400),p=n=>String(n).padStart(2,'0');
+ cdEl.textContent=`Do nového roku zbývá ${d} d ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
+addEventListener('resize',build);
+build();tick();setInterval(tick,1000);nextWish();setInterval(nextWish,5500);
+for(let i=0;i<4;i++)setTimeout(()=>launch(W*(.2+i*.2),rnd(H*.15,H*.4)),i*350);
+if(/warm/.test(location.search)){document.body.classList.add('warm');for(let i=0;i<330;i++){if(i>=225&&i<=285&&i%12===0)launch(W*rnd(.12,.88),rnd(H*.12,H*.42));step(1/60)}flashes=[];nextLaunch=3}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
