@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Šťastný nový rok 2027">
 <meta property="og:description" content="Otevři kliknutím">
-<meta property="og:image" content="https://m-str15.github.io/silvestr-novy-rok/preview.jpg?v=2">
+<meta property="og:image" content="https://m-str15.github.io/silvestr-novy-rok/preview.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://m-str15.github.io/silvestr-novy-rok/">
@@ -63,16 +63,38 @@ function build(){
  x.globalCompositeOperation='source-over';
  g=x.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#14122e');g.addColorStop(1,'#02040c');x.fillStyle=g;x.fillRect(0,hz,W,H-hz);
  [cityC,x]=off();
- [['#10183a',.05,.15,28,60,.3],['#070b1f',.06,.2,38,86,.26]].forEach((L,li)=>{
-  let bx=-10;
-  while(bx<W){
-   const bw=L[3]+sr()*(L[4]-L[3]),bh=H*(L[1]+sr()*(L[2]-L[1]))*(sr()<.07?1.5:1),by=hz-bh;
-   x.fillStyle=L[0];x.fillRect(bx,by,bw,bh+1);
-   for(let wy=by+8;wy<hz-6;wy+=10)for(let wx=bx+6;wx<bx+bw-6;wx+=8){if(sr()<L[5]){x.fillStyle=sr()<.8?`rgba(255,214,130,${li?.9:.5})`:`rgba(200,225,255,${li?.8:.45})`;x.fillRect(wx,wy,3,4)}}
-   if(sr()<.12){x.fillStyle=L[0];x.fillRect(bx+bw/2-1,by-H*.04,2,H*.04);x.fillStyle='#ff3b30';x.fillRect(bx+bw/2-1.5,by-H*.04-2,3,3)}
-   bx+=bw+sr()*4;
-  }
- });
+ const s=Math.min(H/630,W/1000),col1='#10183a',col2='#070b1f';
+ function house(bx,bw,bh,col,wl,al){
+  const by=hz-bh;x.fillStyle=col;x.fillRect(bx,by,bw,bh+1);
+  const rh=bw*(.28+sr()*.3);x.beginPath();x.moveTo(bx-2,by+1);x.lineTo(bx+bw*(.35+sr()*.3),by-rh);x.lineTo(bx+bw+2,by+1);x.fill();
+  if(sr()<.35)x.fillRect(bx+bw*.65,by-rh*.9,4*s,rh*.7);
+  for(let wy=by+9*s;wy<hz-7*s;wy+=12*s)for(let wx=bx+6*s;wx<bx+bw-8*s;wx+=9*s)if(sr()<wl){x.fillStyle=sr()<.85?`rgba(255,205,120,${al})`:`rgba(200,225,255,${al*.8})`;x.fillRect(wx,wy,3*s,4.5*s)}
+ }
+ for(let bx=-20;bx<W;){const bw=(26+sr()*20)*s;house(bx,bw,H*(.04+sr()*.05),col1,.22,.45);bx+=bw+sr()*3}
+ for(let bx=-20;bx<W;){const bw=(34+sr()*26)*s;house(bx,bw,H*(.05+sr()*.06),col2,.3,.9);bx+=bw+sr()*4}
+ x.fillStyle=col2;
+ const xc=W*.27;
+ x.fillRect(xc-75*s,hz-62*s,150*s,63*s);x.beginPath();x.moveTo(xc-80*s,hz-62*s);x.lineTo(xc-8*s,hz-120*s);x.lineTo(xc+80*s,hz-62*s);x.fill();
+ x.fillRect(xc-110*s,hz-44*s,40*s,45*s);x.beginPath();x.moveTo(xc-114*s,hz-44*s);x.lineTo(xc-90*s,hz-78*s);x.lineTo(xc-66*s,hz-44*s);x.fill();
+ x.fillRect(xc-10*s,hz-136*s,4*s,18*s);x.beginPath();x.moveTo(xc-14*s,hz-134*s);x.lineTo(xc-8*s,hz-156*s);x.lineTo(xc-2*s,hz-134*s);x.fill();
+ x.fillStyle='rgba(255,190,100,.55)';for(let i=0;i<5;i++)x.fillRect(xc-60*s+i*28*s,hz-48*s,5*s,16*s);
+ x.fillStyle=col2;
+ const xb=xc+125*s;
+ x.fillRect(xb-17*s,hz-120*s,34*s,121*s);x.fillRect(xb-20*s,hz-124*s,40*s,6*s);
+ x.beginPath();x.moveTo(xb-22*s,hz-124*s);x.lineTo(xb,hz-170*s);x.lineTo(xb+22*s,hz-124*s);x.fill();
+ x.fillRect(xb-6*s,hz-184*s,12*s,16*s);x.beginPath();x.moveTo(xb-8*s,hz-184*s);x.lineTo(xb,hz-212*s);x.lineTo(xb+8*s,hz-184*s);x.fill();
+ x.fillRect(xb-.8*s,hz-224*s,1.6*s,14*s);
+ x.fillStyle='rgba(255,190,100,.5)';x.fillRect(xb-6*s,hz-112*s,3*s,14*s);x.fillRect(xb+3*s,hz-112*s,3*s,14*s);
+ x.fillStyle=col2;
+ const xh=W*.5;
+ x.fillRect(xh-45*s,hz-52*s,90*s,53*s);x.beginPath();x.moveTo(xh-50*s,hz-52*s);x.lineTo(xh,hz-86*s);x.lineTo(xh+50*s,hz-52*s);x.fill();
+ x.fillRect(xh-13*s,hz-112*s,26*s,62*s);x.beginPath();x.ellipse(xh,hz-118*s,16*s,11*s,0,0,7);x.fill();
+ x.beginPath();x.moveTo(xh-5*s,hz-126*s);x.lineTo(xh,hz-152*s);x.lineTo(xh+5*s,hz-126*s);x.fill();
+ x.fillStyle='rgba(255,200,120,.6)';x.fillRect(xh-3*s,hz-100*s,6*s,12*s);x.fillStyle=col2;
+ const xg=W*.76;
+ x.fillRect(xg-24*s,hz-100*s,48*s,101*s);x.beginPath();x.moveTo(xg-30*s,hz-100*s);x.lineTo(xg,hz-150*s);x.lineTo(xg+30*s,hz-100*s);x.fill();
+ for(const d of [-1,1]){const w0=d<0?xg-24*s-95*s:xg+24*s;x.fillRect(w0,hz-32*s,95*s,33*s);for(let k=0;k<8;k++)x.fillRect(w0+k*12*s,hz-38*s,6*s,7*s)}
+ x.fillStyle='rgba(255,200,120,.55)';x.fillRect(xg-3*s,hz-80*s,6*s,14*s);
  x.fillStyle='#070b1f';x.fillRect(0,hz,W,1);
  fx.clearRect(0,0,W,H);parts=[];rockets=[];
 }
