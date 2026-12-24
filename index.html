@@ -73,7 +73,7 @@ function build(){
  x.globalCompositeOperation='source-over';
  g=x.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#14122e');g.addColorStop(1,'#02040c');x.fillStyle=g;x.fillRect(0,hz,W,H-hz);
  [cityC,x]=off();
- const s=Math.min(H/630,W/1000),col0='#241a45',col1='#10183a',col2='#070b1f',glows=[];
+ const s=Math.min(H/630,W/Math.min(1000,Math.max(700,W))),sw=W/s,fw=Math.max(0,Math.min(1,(sw-700)/300)),H0=630*s,col0='#241a45',col1='#10183a',col2='#070b1f',glows=[];
  function win(wx,wy,al){x.fillStyle=sr()<.85?`rgba(255,205,120,${al})`:`rgba(200,225,255,${al*.8})`;x.fillRect(wx,wy,3*s,4.5*s);if(al>.6)glows.push([wx+1.5*s,wy+2*s,12*s,.3])}
  function arch(ax,ay,w,h,fill){x.fillStyle=fill;x.fillRect(ax,ay+w/2,w,h-w/2);x.beginPath();x.arc(ax+w/2,ay+w/2,w/2,Math.PI,0);x.fill()}
  function house(bx,bw,bh,col,wl,al){
@@ -85,15 +85,15 @@ function build(){
   if(sr()<.25&&bw>34*s){const dx=bx+bw*.5-4*s,dy=by-rh*.5;x.fillRect(dx,dy,8*s,9*s);x.beginPath();x.moveTo(dx-1*s,dy);x.lineTo(dx+4*s,dy-6*s);x.lineTo(dx+9*s,dy);x.fill()}
   for(let wy=by+9*s;wy<hz-7*s;wy+=12*s)for(let wx=bx+6*s;wx<bx+bw-8*s;wx+=9*s)if(sr()<wl)win(wx,wy,al)
  }
- for(let bx=-20;bx<W;){const bw=(22+sr()*14)*s;house(bx,bw,H*(.03+sr()*.03),col0,.15,.3);bx+=bw+sr()*3}
+ for(let bx=-20;bx<W;){const bw=(22+sr()*14)*s;house(bx,bw,H0*(.03+sr()*.03),col0,.15,.3);bx+=bw+sr()*3}
  x.globalCompositeOperation='source-atop';let fg=x.createLinearGradient(0,hz-70*s,0,hz);fg.addColorStop(0,'rgba(110,70,130,0)');fg.addColorStop(1,'rgba(110,70,130,.5)');x.fillStyle=fg;x.fillRect(0,hz-70*s,W,71*s);x.globalCompositeOperation='source-over';
- for(let bx=-20;bx<W;){const bw=(30+sr()*20)*s;house(bx,bw,H*(.045+sr()*.035),col1,.25,.55);bx+=bw+sr()*3}
- for(let bx=-20;bx<W;){const bw=(34+sr()*26)*s;house(bx,bw,H*(.05+sr()*.05),col2,.3,.9);bx+=bw+sr()*4}
+ for(let bx=-20;bx<W;){const bw=(30+sr()*20)*s;house(bx,bw,H0*(.045+sr()*.035),col1,.25,.55);bx+=bw+sr()*3}
+ for(let bx=-20;bx<W;){const bw=(34+sr()*26)*s;house(bx,bw,H0*(.05+sr()*.05),col2,.3,.9);bx+=bw+sr()*4}
  x.strokeStyle=col2;x.lineCap='round';
  function tree(tx,ty,len,ang,d){if(!d)return;const nx=tx+Math.cos(ang)*len,ny=ty+Math.sin(ang)*len;x.lineWidth=Math.max(.6,d*.9*s);x.beginPath();x.moveTo(tx,ty);x.lineTo(nx,ny);x.stroke();tree(nx,ny,len*.72,ang-.4-sr()*.25,d-1);tree(nx,ny,len*.72,ang+.4+sr()*.25,d-1)}
- for(let i=0;i<7;i++)tree(W*(.05+sr()*.9),hz-H*.03,17*s,-Math.PI/2,5);
+ for(let i=0;i<7;i++)tree(W*(.05+sr()*.9),hz-H0*.03,17*s,-Math.PI/2,5);
  x.fillStyle=col2;
- const xc=W*.27;
+ const xc=sw>=1000?W*.27:s*(135+fw*135);
  x.fillRect(xc-75*s,hz-62*s,150*s,63*s);x.beginPath();x.moveTo(xc-80*s,hz-62*s);x.lineTo(xc-8*s,hz-125*s);x.lineTo(xc+80*s,hz-62*s);x.fill();
  x.fillRect(xc-110*s,hz-44*s,40*s,45*s);x.beginPath();x.moveTo(xc-114*s,hz-44*s);x.lineTo(xc-90*s,hz-78*s);x.lineTo(xc-66*s,hz-44*s);x.fill();
  for(let i=0;i<5;i++)x.fillRect(xc-72*s+i*30*s,hz-52*s,4*s,52*s);
@@ -117,7 +117,7 @@ function build(){
  x.strokeStyle=col2;x.lineWidth=1.1*s;x.beginPath();x.moveTo(xh,hz-92*s);x.lineTo(xh,hz-97*s);x.moveTo(xh,hz-92*s);x.lineTo(xh+3*s,hz-90*s);x.stroke();
  for(let i=0;i<3;i++){win(xh-30*s+i*26*s,hz-38*s,.9);win(xh-30*s+i*26*s,hz-22*s,.9)}
  x.fillStyle=col2;
- const xg=W*.76;
+ const xg=sw>=1000?W*.76:W-s*(125+fw*115);
  x.fillRect(xg-24*s,hz-100*s,48*s,101*s);x.beginPath();x.moveTo(xg-30*s,hz-100*s);x.lineTo(xg,hz-150*s);x.lineTo(xg+30*s,hz-100*s);x.fill();
  for(const d of [-1,1]){const w0=d<0?xg-24*s-95*s:xg+24*s;x.fillRect(w0,hz-32*s,95*s,33*s);for(let k=0;k<8;k++)x.fillRect(w0+k*12*s,hz-38*s,6*s,7*s)}
  arch(xg-8*s,hz-26*s,16*s,26*s,'#02030a');
