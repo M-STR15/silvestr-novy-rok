@@ -48,7 +48,7 @@ h1{margin:0;font-weight:400;font-style:italic;font-size:clamp(28px,5.5vw,58px);l
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const fc=document.createElement('canvas'),fx=fc.getContext('2d');
 const wishEl=document.getElementById('wish'),cdEl=document.getElementById('cd');
-const names=new URLSearchParams(location.search).getAll('od').map(s=>s.trim()).filter(Boolean),sigEl=document.getElementById('sig');if(names.length){const j=names.length>1?names.slice(0,-1).join(', ')+' a '+names[names.length-1]:names[0],pl=names.length>1||/\s(a|i)\s|,/.test(j);sigEl.textContent=(pl?'Přejí ':'Přeje ')+j.slice(0,80)}
+const RES=['finale','warm','phoenix'],names=[],sigEl=document.getElementById('sig');new URLSearchParams(location.search).forEach((v,k)=>{if(k==='od')names.push(...v.split(/[,;]/));else if(v===''&&!RES.includes(k))names.push(...k.split(/[,;]/))});for(let i=names.length-1;i>=0;i--){names[i]=names[i].replace(/_/g,' ').trim();if(!names[i])names.splice(i,1)}if(names.length){const j=names.length>1?names.slice(0,-1).join(', ')+' a '+names[names.length-1]:names[0],pl=names.length>1||/\s(a|i)\s|,/.test(j);sigEl.textContent=(pl?'Přejí ':'Přeje ')+j.slice(0,80)}
 
 window.addEventListener('error',e=>{wishEl.textContent='Chyba: '+e.message});
 const wishes=["Veselého Silvestra a šťastný vstup do nového roku","Ať je rok 2027 plný zdraví, radosti a splněných plánů","Ať se vám daří v práci i v životě","Hodně štěstí, lásky a pohody v novém roce","Připijme na nový rok!"];
