@@ -21,6 +21,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .top{top:3vh}
 h1{margin:0;font-weight:400;font-style:italic;font-size:clamp(28px,5.5vw,58px);letter-spacing:.02em}
 .year{margin:.05em 0 0;font-size:clamp(44px,10vw,110px);line-height:1;color:#f7c948;letter-spacing:.08em;text-shadow:0 0 24px rgba(247,201,72,.55),0 2px 18px rgba(0,0,0,.7)}
+.sig{margin:.7em 0 0;font-style:italic;font-size:clamp(16px,2.6vw,26px);color:#fdf3dc}
+.sig:empty{display:none}
 .wish{margin:.5em 0 0;font-size:clamp(15px,2.3vw,24px);opacity:1;transition:opacity .3s;min-height:1.4em;color:#f3dcae}
 .bot{top:50%;transform:translateY(-50%);font-size:clamp(20px,4vw,42px);color:#fdf3dc;letter-spacing:.05em;text-shadow:0 0 22px rgba(247,201,72,.45),0 2px 18px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
 .warm .bot{display:none}
@@ -31,13 +33,15 @@ h1{margin:0;font-weight:400;font-style:italic;font-size:clamp(28px,5.5vw,58px);l
 </head>
 <body>
 <canvas id="c" aria-label="Novoroční ohňostroj nad nočním městem"></canvas>
-<div class="ui top"><h1>Šťastný nový rok</h1><div class="year">2027</div><p class="wish" id="wish">Veselého Silvestra!</p></div>
+<div class="ui top"><h1>Šťastný nový rok</h1><div class="year">2027</div><p class="wish" id="wish">Veselého Silvestra!</p><p class="sig" id="sig"></p></div>
 <div class="ui bot" id="cd"></div>
 <script>
 (()=>{
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const fc=document.createElement('canvas'),fx=fc.getContext('2d');
 const wishEl=document.getElementById('wish'),cdEl=document.getElementById('cd');
+const od=new URLSearchParams(location.search).get('od'),sigEl=document.getElementById('sig');if(od&&od.trim())sigEl.textContent='Přeje '+od.trim().slice(0,40);
+
 window.addEventListener('error',e=>{wishEl.textContent='Chyba: '+e.message});
 const wishes=["Veselého Silvestra a šťastný vstup do nového roku","Ať je rok 2027 plný zdraví, radosti a splněných plánů","Ať se vám daří v práci i v životě","Hodně štěstí, lásky a pohody v novém roce","Připijme na nový rok!"];
 let wi=-1;
