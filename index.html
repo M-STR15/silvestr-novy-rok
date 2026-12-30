@@ -23,7 +23,13 @@ h1{margin:0;font-weight:400;font-style:italic;font-size:clamp(28px,5.5vw,58px);l
 .year{margin:.05em 0 0;font-size:clamp(44px,10vw,110px);line-height:1;color:#f7c948;letter-spacing:.08em;text-shadow:0 0 24px rgba(247,201,72,.55),0 2px 18px rgba(0,0,0,.7)}
 .sig{margin:.7em 0 0;font-style:italic;font-size:clamp(16px,2.6vw,26px);color:#fdf3dc}
 .sig:empty{display:none}
-.wish{margin:.5em 0 0;font-size:clamp(15px,2.3vw,24px);opacity:1;transition:opacity .3s;min-height:1.4em;color:#f3dcae}
+.dots{display:flex;gap:6px;justify-content:center;margin:.9em 0 .1em}
+.dots i{position:relative;width:24px;height:3px;border-radius:2px;background:rgba(243,220,174,.22);overflow:hidden}
+.dots b{position:absolute;inset:0;background:#f3dcae;transform-origin:left;transform:scaleX(0)}
+.dots .done b{transform:scaleX(1);opacity:.55}
+.dots .on b{animation:fillb 5.5s linear forwards}
+@keyframes fillb{to{transform:scaleX(1)}}
+.wish{margin:.5em 0 0;font-size:clamp(15px,2.3vw,24px);opacity:1;transition:opacity .3s,transform .3s;min-height:1.4em;color:#f3dcae}
 .bot{top:50%;transform:translateY(-50%);font-size:clamp(20px,4vw,42px);color:#fdf3dc;letter-spacing:.05em;text-shadow:0 0 22px rgba(247,201,72,.45),0 2px 18px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
 .warm .bot{display:none}
 .snd{position:absolute;right:14px;bottom:14px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(253,243,220,.45);background:rgba(10,14,34,.55);color:#fdf3dc;cursor:pointer;opacity:.6;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
@@ -39,7 +45,7 @@ h1{margin:0;font-weight:400;font-style:italic;font-size:clamp(28px,5.5vw,58px);l
 </head>
 <body>
 <canvas id="c" aria-label="Novoroční ohňostroj nad nočním městem"></canvas>
-<div class="ui top"><h1>Šťastný nový rok</h1><div class="year">2027</div><p class="wish" id="wish">Veselého Silvestra!</p><p class="sig" id="sig"></p></div>
+<div class="ui top"><h1>Šťastný nový rok</h1><div class="year">2027</div><p class="wish" id="wish">Veselého Silvestra!</p><div class="dots" id="dots"></div><p class="sig" id="sig"></p></div>
 <div class="ui bot" id="cd"></div>
 <button class="snd" id="snd" aria-label="Zapnout nebo vypnout zvuk" title="Zvuk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M17 9l5 6M22 9l-5 6"/></svg></button>
 <div class="hint" id="hint">Klepni pro zvuk</div>
@@ -53,7 +59,8 @@ const RES=['finale','warm','phoenix'],names=[],sigEl=document.getElementById('si
 window.addEventListener('error',e=>{wishEl.textContent='Chyba: '+e.message});
 const wishes=["Veselého Silvestra a šťastný vstup do nového roku","Ať je rok 2027 plný zdraví, radosti a splněných plánů","Ať se vám daří v práci i v životě","Hodně štěstí, lásky a pohody v novém roce","Připijme na nový rok!"];
 let wi=-1;
-function nextWish(){wi=(wi+1)%wishes.length;wishEl.style.opacity=0;setTimeout(()=>{if(celebrating)return;wishEl.textContent=wishes[wi];wishEl.style.opacity=1},300)}
+const dotsEl=document.getElementById('dots');wishes.forEach(()=>dotsEl.appendChild(document.createElement('i')).appendChild(document.createElement('b')));
+function nextWish(){wi=(wi+1)%wishes.length;wishEl.style.opacity=0;wishEl.style.transform='translateY(8px)';[...dotsEl.children].forEach((d,k)=>{d.className='';void d.offsetWidth;d.className=k<wi?'done':k===wi?'on':''});setTimeout(()=>{if(celebrating)return;wishEl.textContent=wishes[wi];wishEl.style.opacity=1;wishEl.style.transform='none'},300)}
 let seed=5;function sr(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
 function rnd(a,b){return a+Math.random()*(b-a)}
 function sprite(color,size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),g=x.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);g.addColorStop(0,color.replace('A','1'));g.addColorStop(.3,color.replace('A','.35'));g.addColorStop(1,color.replace('A','0'));x.fillStyle=g;x.fillRect(0,0,size,size);return c}
@@ -240,7 +247,7 @@ function shapeBurst(text){
    parts.push({x:cx0,y:cy0,px:cx0,py:cy0,vx:dx*k,vy:dy*k,l:1,dec:.26,g:0,dr,h:44+rnd(-4,6),sat:100,li:52,w:2.6,s:1})}}
 }
 function startFinale(){
- if(celebrating)return;celebrating=true;clearInterval(wishTimer);
+ if(celebrating)return;celebrating=true;clearInterval(wishTimer);dotsEl.style.display='none';
  cdEl.className='ui bot hb';cdEl.textContent='Šťastný nový rok!';
  wishEl.style.opacity=1;wishEl.textContent='Ať je rok 2027 ještě lepší než ten letošní';
  flashes.push({x:W/2,y:hz*.5,h:45,a:1.3});sfxBell();sfxBoom(W/2,1.8);
